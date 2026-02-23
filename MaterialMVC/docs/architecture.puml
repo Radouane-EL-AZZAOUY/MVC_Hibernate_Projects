@@ -1,0 +1,93 @@
+@startuml Architecture - Rôles des couches
+!theme plain
+title Description de l'architecture MVC - Gestion Location Matériel
+
+skinparam packageStyle rectangle
+
+package "View (Swing)" as View {
+  [MainFrame]
+  [ClientView]
+  [MaterielView]
+  [LocationView]
+}
+
+package "Controller" as Controller {
+  [ClientController]
+  [MaterielController]
+  [LocationController]
+}
+
+package "Service" as Service {
+  [ClientService]
+  [MaterielService]
+  [LocationService]
+}
+
+package "DAO" as DAO {
+  [ClientDAO]
+  [MaterielDAO]
+  [LocationDAO]
+}
+
+package "DTO" as DTO {
+  [ClientDTO]
+  [MaterielDTO]
+  [LocationDTO]
+}
+
+package "BO" as BO {
+  [Client]
+  [Materiel]
+  [Location]
+}
+
+package "Util / Config" as Util {
+  [DbConnection]
+  [DbConfig]
+}
+
+database "MySQL" as DB
+
+View --> Controller : appelle
+Controller --> Service : DTO
+Service --> DAO : BO
+DAO --> Util : getConnection()
+DAO --> DB : JDBC
+Service ..> BO : utilise
+Service ..> DTO : convertit
+
+note right of View
+  **Vue** : Interface graphique uniquement.
+  Pas de logique métier, pas d'accès BD.
+  Utilise les DTO pour afficher/saisir.
+end note
+
+note right of Controller
+  **Controller** : Réceptionne les actions utilisateur,
+  appelle le Service, transmet les DTO.
+  Pas de logique métier.
+end note
+
+note right of Service
+  **Service** : Toute la logique métier.
+  Conversion DTO <-> BO.
+  Validation, règles métier (retards, quantités).
+end note
+
+note right of DAO
+  **DAO** : Accès données uniquement (JDBC).
+  PreparedStatement, ResultSet -> BO.
+  Pas de logique métier.
+end note
+
+note right of DTO
+  **DTO** : Objets de transfert entre
+  View/Controller et Service.
+end note
+
+note right of BO
+  **BO** : Objets métier (domaine).
+  Utilisés par Service et DAO.
+end note
+
+@enduml

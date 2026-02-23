@@ -1,0 +1,8 @@
+app\Clients.class
+database\HibernateUtil.class
+dao\IClientDAO.class
+dao\ClientDAO.class
+app\Main.class
+models\Client.class
+app\ClientController.class
+app\Clients$1.class

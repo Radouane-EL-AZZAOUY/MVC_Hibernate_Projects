@@ -1,0 +1,53 @@
+@startuml Séquence - Retourner un matériel
+!theme plain
+title Diagramme de séquence : Retourner un matériel
+
+actor Utilisateur
+participant "LocationView" as View
+participant "LocationController" as Ctrl
+participant "LocationService" as Service
+participant "LocationDAO" as LocationDAO
+participant "MaterielDAO" as MaterielDAO
+database "MySQL" as DB
+
+Utilisateur -> View : Sélectionne une location en cours + clique "Enregistrer le retour"
+View -> Ctrl : enregistrerRetour(idLocation, LocalDate.now())
+
+Ctrl -> Service : enregistrerRetour(idLocation, dateRetourReelle)
+
+Service -> LocationDAO : findById(idLocation)
+LocationDAO -> DB : SELECT location
+DB --> LocationDAO : Location
+LocationDAO --> Service : Location
+
+alt Location non trouvée
+  Service --> Ctrl : NotFoundException
+  Ctrl --> View : Exception
+  View --> Utilisateur : JOptionPane erreur
+else Location déjà retournée (statut = RETOURNE)
+  Service --> Ctrl : BusinessException
+  Ctrl --> View : Exception
+  View --> Utilisateur : JOptionPane erreur
+else Location en cours ou en retard
+  Service -> LocationDAO : enregistrerRetour(idLocation, dateRetourReelle)
+  LocationDAO -> DB : UPDATE location SET date_retour_reelle = ?, statut = 'RETOURNE'
+  DB --> LocationDAO : OK
+  LocationDAO --> Service : OK
+
+  Service -> MaterielDAO : findById(idMateriel)
+  MaterielDAO -> DB : SELECT materiel
+  DB --> MaterielDAO : Materiel
+  MaterielDAO --> Service : Materiel
+
+  Service -> Service : m.setQuantiteDisponible(qte + 1)
+  Service -> MaterielDAO : update(Materiel)
+  MaterielDAO -> DB : UPDATE materiel SET quantite_disponible = ...
+  DB --> MaterielDAO : OK
+
+  Service --> Ctrl : void
+  Ctrl --> View : void
+  View -> View : refresh()
+  View --> Utilisateur : Message "Retour enregistré"
+end
+
+@enduml

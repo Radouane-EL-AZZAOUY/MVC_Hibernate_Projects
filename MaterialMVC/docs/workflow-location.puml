@@ -1,0 +1,61 @@
+@startuml Workflow - Processus de location (flowchart)
+!theme plain
+title Workflow du processus de location
+
+|Utilisateur|
+start
+:Ouvrir l'application;
+:Choisir "Locations" dans le menu;
+
+|Système|
+:Charger les clients et le matériel;
+:Afficher formulaire "Nouvelle location" et tableau "Locations en cours";
+
+|Utilisateur|
+if (Action ?) then (Nouvelle location)
+  :Sélectionner client (liste déroulante);
+  :Sélectionner matériel (liste déroulante);
+  :Saisir date de location et date de retour prévue;
+  :Cliquer "Effectuer la location";
+
+  |Système|
+  :Valider dates (retour >= location);
+  if (Client et matériel valides ?) then (oui)
+    if (Quantité disponible > 0 ?) then (oui)
+      :Créer enregistrement LOCATION (statut EN_COURS);
+      :Décrémenter quantité disponible du matériel;
+      :Rafraîchir les tableaux;
+      |Utilisateur|
+      :Message "Location enregistrée";
+    else (non)
+      :Message erreur "Quantité insuffisante";
+    endif
+  else (non)
+    :Message erreur (client ou matériel introuvable);
+  endif
+
+else (Enregistrer un retour)
+  :Sélectionner une location dans le tableau "Locations en cours";
+  :Cliquer "Enregistrer le retour";
+
+  |Système|
+  if (Location déjà retournée ?) then (oui)
+    :Message erreur "Déjà retournée";
+  else (non)
+    :Enregistrer date_retour_reelle = aujourd'hui;
+    :Mettre statut location = RETOURNE;
+    :Incrémenter quantité disponible du matériel;
+    :Rafraîchir les tableaux;
+    |Utilisateur|
+    :Message "Retour enregistré";
+  endif
+endif
+
+|Système|
+:Mise à jour des retards (si date_retour_prevue < aujourd'hui alors statut = EN_RETARD);
+:Afficher onglet "Retards" avec les locations en retard;
+
+|Utilisateur|
+stop
+
+@enduml

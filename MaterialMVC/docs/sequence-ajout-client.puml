@@ -1,0 +1,46 @@
+@startuml Séquence - Ajouter un client
+!theme plain
+title Diagramme de séquence : Ajouter un client
+
+actor Utilisateur
+participant "ClientView" as View
+participant "ClientController" as Ctrl
+participant "ClientService" as Service
+participant "ClientDAO" as DAO
+database "MySQL" as DB
+
+Utilisateur -> View : Remplit formulaire + clique "Ajouter"
+View -> View : Récupère les champs (nom, prénom, email, tél)
+View -> Ctrl : addClient(ClientDTO)
+
+Ctrl -> Service : create(dto)
+
+Service -> Service : validate(dto)
+alt Validation échouée
+  Service --> Ctrl : IllegalArgumentException
+  Ctrl --> View : Exception
+  View --> Utilisateur : JOptionPane erreur
+else Validation OK
+  Service -> Service : toBO(dto)
+  Service -> DAO : insert(Client)
+
+  DAO -> DbConnection : getConnection()
+  DAO -> DB : INSERT INTO client (...)
+  DB --> DAO : OK
+  DAO --> Service : (id généré)
+
+  Service --> Ctrl : void
+  Ctrl --> View : void
+  View -> View : refresh()
+  View -> Ctrl : getAllClients()
+  Ctrl -> Service : findAll()
+  Service -> DAO : findAll()
+  DAO -> DB : SELECT * FROM client
+  DB --> DAO : ResultSet
+  DAO --> Service : List<Client>
+  Service --> Ctrl : List<ClientDTO>
+  Ctrl --> View : List<ClientDTO>
+  View --> Utilisateur : Table mise à jour + message "Client ajouté"
+end
+
+@enduml

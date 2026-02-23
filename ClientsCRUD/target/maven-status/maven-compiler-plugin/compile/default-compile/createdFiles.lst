@@ -1,0 +1,8 @@
+tp1\clientscrud\Clients.class
+database\ConnectionDB.class
+tp1\clientscrud\ClientController.class
+tp1\clientscrud\Clients$1.class
+dao\IClientDAO.class
+dao\ClientDAO.class
+models\Client.class
+tp1\clientscrud\TP1ClientsCRUD.class

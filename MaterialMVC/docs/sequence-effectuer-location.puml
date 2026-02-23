@@ -1,0 +1,57 @@
+@startuml Séquence - Effectuer une location
+!theme plain
+title Diagramme de séquence : Effectuer une location (emprunt)
+
+actor Utilisateur
+participant "LocationView" as View
+participant "LocationController" as Ctrl
+participant "LocationService" as Service
+participant "ClientDAO" as ClientDAO
+participant "MaterielDAO" as MaterielDAO
+participant "LocationDAO" as LocationDAO
+database "MySQL" as DB
+
+Utilisateur -> View : Sélectionne client + matériel, dates, clique "Effectuer la location"
+View -> Ctrl : creerLocation(idClient, idMateriel, dateLocation, dateRetourPrevue)
+
+Ctrl -> Service : creerLocation(...)
+
+Service -> Service : Vérifier dateRetour >= dateLocation
+alt Dates invalides
+  Service --> Ctrl : BusinessException
+  Ctrl --> View : Exception
+  View --> Utilisateur : JOptionPane erreur
+else Dates OK
+  Service -> ClientDAO : findById(idClient)
+  ClientDAO -> DB : SELECT client
+  DB --> ClientDAO : Client ou null
+  ClientDAO --> Service : Client
+  alt Client non trouvé
+    Service --> Ctrl : NotFoundException
+  else Client trouvé
+    Service -> MaterielDAO : findById(idMateriel)
+    MaterielDAO -> DB : SELECT materiel
+    DB --> MaterielDAO : Materiel
+    MaterielDAO --> Service : Materiel
+    alt Quantité disponible <= 0
+      Service --> Ctrl : BusinessException
+    else Quantité OK
+      Service -> LocationDAO : insert(Location)
+      LocationDAO -> DB : INSERT INTO location
+      DB --> LocationDAO : id_location
+      LocationDAO --> Service : OK
+
+      Service -> Service : Décrémenter quantite_disponible (m.setQuantiteDisponible(...))
+      Service -> MaterielDAO : update(Materiel)
+      MaterielDAO -> DB : UPDATE materiel
+      DB --> MaterielDAO : OK
+
+      Service --> Ctrl : void
+      Ctrl --> View : void
+      View -> View : refresh()
+      View --> Utilisateur : Message "Location enregistrée"
+    end
+  end
+end
+
+@enduml
