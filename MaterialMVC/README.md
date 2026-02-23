@@ -1,6 +1,6 @@
 # Gestion Location Matériel Informatique
 
-Application Desktop de gestion d'un centre de location de matériel informatique (MVC, JDBC, Java Swing, sans ORM).
+Application Desktop de gestion d'un centre de location de matériel informatique (MVC, JDBC, sans ORM). **Deux interfaces** : **Swing** (legacy) et **JavaFX** (moderne, par défaut).
 
 ## Prérequis
 
@@ -30,10 +30,12 @@ mysql -u root -p < database/schema.sql
 
 ### Avec Maven
 
+Par défaut, `mvn exec:java` lance l’interface **JavaFX**. Pour lancer l’interface **Swing** : `mvn exec:java -Dexec.mainClass="com.gestionlocation.Main"`.
+
 ```bash
 cd MaterialMVC
 mvn clean compile
-mvn exec:java -Dexec.mainClass="com.gestionlocation.Main"
+mvn exec:java
 ```
 
 Ou pour lancer directement sans `exec:java` (après compilation) :
@@ -54,8 +56,9 @@ java -cp "target/classes;target/lib/*" com.gestionlocation.Main
 ### Avec un IDE
 
 1. Importer le projet en tant que **Maven project**.
-2. Configurer **Run** : main class = `com.gestionlocation.Main`.
-3. Lancer l’application.
+2. **JavaFX** : main class = `com.gestionlocation.MainFX` (par défaut).
+3. **Swing** : main class = `com.gestionlocation.Main`.
+4. Lancer l’application.
 
 ## Structure des packages
 
@@ -68,16 +71,18 @@ com.gestionlocation
 ├── bo           → Client, Materiel, Location (objets métier)
 ├── service      → ClientService, MaterielService, LocationService (logique métier)
 ├── view         → MainFrame, ClientView, MaterielView, LocationView (Swing)
+│   └── fx       → AppFX, ClientViewFX, MaterielViewFX, LocationViewFX (JavaFX)
 ├── util         → DbConnection (DriverManager)
 ├── exception    → NotFoundException, BusinessException
-└── Main.java    → Point d'entrée
+├── Main.java    → Point d'entrée Swing
+└── MainFX.java  → Point d'entrée JavaFX (recommandé)
 ```
 
 ## Rôles des couches (résumé)
 
 | Couche      | Rôle |
 |------------|------|
-| **View**   | Interface Swing uniquement. Affiche les données (DTO), envoie les actions au Controller. Aucune logique métier, aucun accès BD. |
+| **View**   | Interface Swing (`view`) ou JavaFX (`view.fx`). Affiche les données (DTO), envoie les actions au Controller. Aucune logique métier, aucun accès BD. |
 | **Controller** | Reçoit les actions de la vue, appelle le Service avec des DTO, transmet les résultats à la vue. Pas de logique métier. |
 | **Service** | Toute la logique métier : validation, conversion DTO ↔ BO, règles (retards, quantités). Appelle les DAO. |
 | **DAO**    | Accès aux données uniquement (JDBC, PreparedStatement). Lit/écrit les BO. Fermeture des ressources (try-with-resources). |

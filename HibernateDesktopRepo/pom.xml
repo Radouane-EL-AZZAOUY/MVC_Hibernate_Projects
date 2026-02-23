@@ -11,9 +11,17 @@
   </properties>
 
   <dependencies>
-  
-
-
+    <!-- JavaFX -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>21.0.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>21.0.1</version>
+    </dependency>
 
 <dependency>
     <groupId>mysql</groupId>
@@ -46,8 +54,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.1.0</version>
         <configuration>
-          <!-- New UI: list & CRUD (view_v1). Use view.Form_Main to keep old menu as entry. -->
-          <mainClass>view_v1.MainFrame</mainClass>
+          <mainClass>view_fx.AppFX</mainClass>
         </configuration>
       </plugin>
     </plugins>
