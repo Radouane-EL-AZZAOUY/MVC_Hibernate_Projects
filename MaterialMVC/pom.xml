@@ -24,6 +24,17 @@
       <artifactId>mysql-connector-j</artifactId>
       <version>8.2.0</version>
     </dependency>
+    <!-- JavaFX -->
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>21.0.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>21.0.1</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -43,7 +54,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.1.0</version>
         <configuration>
-          <mainClass>com.gestionlocation.Main</mainClass>
+          <mainClass>com.gestionlocation.MainFX</mainClass>
         </configuration>
       </plugin>
       <plugin>
@@ -53,7 +64,7 @@
         <configuration>
           <archive>
             <manifest>
-              <mainClass>com.gestionlocation.Main</mainClass>
+              <mainClass>com.gestionlocation.MainFX</mainClass>
               <addClasspath>true</addClasspath>
               <classpathPrefix>lib/</classpathPrefix>
             </manifest>
